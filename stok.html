@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Stok Bahan Ajar | SITTA</title>
+
+
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+    margin:0;
+    font-family:Inter,sans-serif;
+    background:#f1f5f9;
+}
+
+.header{
+    background:linear-gradient(120deg,#4f46e5,#7c3aed);
+    color:white;
+    padding:20px;
+}
+
+.container{
+    padding:20px;
+}
+
+.card{
+    background:white;
+    border-radius:20px;
+    padding:20px;
+    margin-bottom:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.05);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:12px;
+    border-bottom:1px solid #e2e8f0;
+}
+
+th{
+    background:#f8fafc;
+}
+
+input,select{
+    width:100%;
+    padding:12px;
+    border-radius:12px;
+    border:1px solid #cbd5e1;
+}
+
+.badge{
+    padding:5px 10px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:600;
+}
+
+.aman{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.warning{
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.habis{
+    background:#fee2e2;
+    color:#991b1b;
+}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+button{
+    border:none;
+    padding:10px 16px;
+    border-radius:12px;
+    cursor:pointer;
+}
+
+.logout{
+    background:#ef4444;
+    color:white;
+}
+
+.menu{
+    display:flex;
+    gap:10px;
+    margin-top:15px;
+}
+
+.menu a{
+    text-decoration:none;
+    background:white;
+    padding:10px 15px;
+    border-radius:12px;
+    color:#1e293b;
+    font-weight:600;
+}
+
+</style>
+
+</head>
+<body>
+
+<div id="app">
+
+<div class="header">
+
+    <div class="topbar">
+
+        <div>
+            <h2>SITTA</h2>
+            <p>Selamat datang, {{ currentUser }}</p>
+        </div>
+
+        <button class="logout" @click="logout">
+            Logout
+        </button>
+
+    </div>
+
+    <div class="menu">
+
+        <a href="stok.html">Stok</a>
+        <a href="tracking.html">Tracking</a>
+        <a href="inputBahanAjar.html">Input Bahan Ajar</a>
+
+    </div>
+
+</div>
+
+<div class="container">
+
+<div class="card">
+
+<input
+v-model="search"
+placeholder="Cari kode / judul..."
+>
+
+</div>
+
+<div class="card">
+
+<table>
+
+<thead>
+
+<tr>
+<th>Kode</th>
+<th>Judul</th>
+<th>Kategori</th>
+<th>UPBJJ</th>
+<th>Qty</th>
+<th>Safety</th>
+<th>Status</th>
+<th>Catatan</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr v-for="item in filteredStok">
+
+<td>{{ item.kode }}</td>
+<td>{{ item.judul }}</td>
+<td>{{ item.kategori }}</td>
+<td>{{ item.upbjj }}</td>
+<td>{{ item.qty }}</td>
+<td>{{ item.safety }}</td>
+
+<td>
+
+<span
+class="badge"
+:class="statusClass(item)"
+>
+
+{{ statusText(item) }}
+
+</span>
+
+</td>
+
+<td v-html="item.catatanHTML"></td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+
+<script>
+
+var app = new Vue({
+
+    el: '#app',
+
+    data: {
+
+        currentUser:
+        localStorage.getItem('currentUserName') || 'Administrator',
+
+        search: '',
+
+
+        paket: [
+
+            {
+                kode: "PAKET-UT-001",
+                nama: "PAKET IPS Dasar",
+                isi: ["EKMA4116","EKMA4115"],
+                harga: 120000
+            },
+
+            {
+                kode: "PAKET-UT-002",
+                nama: "PAKET IPA Dasar",
+                isi: ["BIOL4201","FISIP4001"],
+                harga: 140000
+            }
+
+        ],
+
+        stok: [
+
+            {
+                kode: "EKMA4116",
+                judul: "Pengantar Manajemen",
+                kategori: "MK Wajib",
+                upbjj: "Jakarta",
+                lokasiRak: "R1-A3",
+                harga: 65000,
+                qty: 28,
+                safety: 20,
+                catatanHTML: "<em>Edisi 2024, cetak ulang</em>"
+            },
+
+            {
+                kode: "EKMA4115",
+                judul: "Pengantar Akuntansi",
+                kategori: "MK Wajib",
+                upbjj: "Jakarta",
+                lokasiRak: "R1-A4",
+                harga: 60000,
+                qty: 7,
+                safety: 15,
+                catatanHTML: "<strong>Cover baru</strong>"
+            },
+
+            {
+                kode: "BIOL4201",
+                judul: "Biologi Umum (Praktikum)",
+                kategori: "Praktikum",
+                upbjj: "Surabaya",
+                lokasiRak: "R3-B2",
+                harga: 80000,
+                qty: 12,
+                safety: 10,
+                catatanHTML: "Butuh <u>pendingin</u> untuk kit basah"
+            },
+
+            {
+                kode: "FISIP4001",
+                judul: "Dasar-Dasar Sosiologi",
+                kategori: "MK Pilihan",
+                upbjj: "Makassar",
+                lokasiRak: "R2-C1",
+                harga: 55000,
+                qty: 2,
+                safety: 8,
+                catatanHTML: "Stok <i>menipis</i>, prioritaskan reorder"
+            }
+
+        ],
+
+
+    },
+
+    computed: {
+
+        filteredStok(){
+
+            return this.stok.filter(item =>
+
+                item.kode.toLowerCase()
+                .includes(this.search.toLowerCase())
+
+                ||
+
+                item.judul.toLowerCase()
+                .includes(this.search.toLowerCase())
+
+            );
+
+        }
+
+    },
+
+    methods: {
+
+        statusText(item){
+
+            if(item.qty <= 5){
+                return 'Habis';
+            }
+
+            if(item.qty <= item.safety){
+                return 'Menipis';
+            }
+
+            return 'Aman';
+
+        },
+
+        statusClass(item){
+
+            if(item.qty <= 5){
+                return 'habis';
+            }
+
+            if(item.qty <= item.safety){
+                return 'warning';
+            }
+
+            return 'aman';
+
+        },
+
+        formatRupiah(angka){
+
+            return Number(angka)
+            .toLocaleString('id-ID');
+
+        },
+
+        logout(){
+
+            localStorage.removeItem('isLogin');
+
+            localStorage.removeItem('currentUserName');
+
+            window.location.href = 'login.html';
+
+        }
+
+    },
+
+    mounted(){
+
+        if(localStorage.getItem('isLogin') !== 'true'){
+
+            window.location.href = 'login.html';
+
+        }
+
+        const savedStok =
+        localStorage.getItem('stokData');
+
+        if(savedStok){
+
+            this.stok =
+            JSON.parse(savedStok);
+
+        }
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

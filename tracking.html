@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Tracking Pengiriman | SITTA</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+    margin:0;
+    font-family:Inter,sans-serif;
+    background:#f1f5f9;
+}
+
+.header{
+    background:linear-gradient(120deg,#4f46e5,#7c3aed);
+    color:white;
+    padding:20px;
+}
+
+.container{
+    padding:20px;
+}
+
+.card{
+    background:white;
+    border-radius:20px;
+    padding:20px;
+    margin-bottom:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.05);
+}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.menu{
+    display:flex;
+    gap:10px;
+    margin-top:15px;
+    flex-wrap:wrap;
+}
+
+.menu a{
+    text-decoration:none;
+    background:white;
+    padding:10px 15px;
+    border-radius:12px;
+    color:#1e293b;
+    font-weight:600;
+}
+
+.logout{
+    background:#ef4444;
+    color:white;
+}
+
+button{
+    border:none;
+    padding:12px 18px;
+    border-radius:12px;
+    cursor:pointer;
+    background:#4f46e5;
+    color:white;
+    font-weight:600;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:15px;
+    margin-top:15px;
+}
+
+.input-group{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+label{
+    font-size:14px;
+    font-weight:600;
+    color:#334155;
+}
+
+input,select{
+    width:100%;
+    padding:12px;
+    border-radius:12px;
+    border:1px solid #cbd5e1;
+    box-sizing:border-box;
+}
+
+input:focus,
+select:focus{
+    outline:none;
+    border-color:#4f46e5;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:12px;
+    border-bottom:1px solid #e2e8f0;
+    text-align:left;
+}
+
+th{
+    background:#f8fafc;
+}
+
+.badge{
+    padding:6px 12px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:600;
+}
+
+.proses{
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.dikirim{
+    background:#dbeafe;
+    color:#1d4ed8;
+}
+
+.selesai{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.search-box{
+    margin-bottom:20px;
+}
+
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.5);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+}
+
+.modal-content{
+    background:white;
+    width:90%;
+    max-width:500px;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.2);
+}
+
+.detail-item{
+    margin-bottom:12px;
+}
+
+.detail-item strong{
+    display:block;
+    color:#475569;
+    margin-bottom:4px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="app">
+
+   <div class="header">
+
+    <div class="topbar">
+
+        <div>
+            <h2>SITTA</h2>
+            <p>Selamat datang, {{ currentUser }}</p>
+        </div>
+
+        <button class="logout" @click="logout">
+            Logout
+        </button>
+
+    </div>
+
+    <div class="menu">
+
+        <a href="stok.html">Stok</a>
+        <a href="tracking.html">Tracking</a>
+        <a href="inputBahanAjar.html">Input Bahan Ajar</a>
+
+    </div>
+
+</div>
+
+    <div class="container">
+
+        <div class="card">
+
+    <h3>Input Pengiriman</h3>
+
+    <div class="grid">
+
+    <input
+    v-model="form.nomorDO"
+    readonly
+    placeholder="Nomor DO">
+
+    <input
+    v-model="form.nama"
+    placeholder="Nama Penerima">
+
+    <select
+    v-model="form.ekspedisi">
+
+        <option value="">
+            Pilih Pengiriman
+        </option>
+
+        <option
+        v-for="item in pengirimanList"
+        :value="item.kode">
+
+            {{ item.nama }}
+
+        </option>
+
+    </select>
+
+    <select
+    v-model="form.paket"
+    @change="pilihPaket">
+
+        <option value="">
+            Pilih Paket
+        </option>
+
+        <option
+        v-for="item in paket"
+        :value="item.kode">
+
+            {{ item.nama }}
+
+        </option>
+
+    </select>
+
+    <input
+    type="number"
+    v-model="form.harga"
+    readonly
+    placeholder="Harga">
+
+    <select v-model="form.status">
+
+        <option value="">
+            Pilih Status
+        </option>
+
+        <option>
+            Diproses
+        </option>
+
+        <option>
+            Dikirim
+        </option>
+
+        <option>
+            Selesai
+        </option>
+
+    </select>
+
+</div>
+
+    <button
+    style="margin-top:20px"
+    @click="simpanData">
+
+        Simpan Tracking
+
+    </button>
+
+</div>
+
+        <div class="card">
+
+            <input
+
+                v-model="search"
+
+                placeholder="Cari nomor DO atau nama..."
+
+                style="margin-bottom:20px"
+
+            >
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>No DO</th>
+                        <th>Nama</th>
+                        <th>Ekspedisi</th>
+                        <th>Harga</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr
+                    v-for="item in filteredTracking"
+                    :key="item.nomorDO">
+
+                        <td>{{ item.nomorDO }}</td>
+
+                        <td>{{ item.nama }}</td>
+
+                        <td>{{ item.ekspedisi }}</td>
+
+                        <td>
+                            Rp {{ formatRupiah(item.harga) }}
+                        </td>
+
+                        <td>
+
+                            <span
+                            class="badge"
+                            :class="badgeClass(item.status)"
+                            >
+
+                                {{ item.status }}
+
+                            </span>
+
+                        </td>
+                        <td>
+
+                            <button
+                            @click="lihatDetail(item)"
+                            >
+                                Detail
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+<!-- MODAL DETAIL -->
+<div
+v-if="showDetail"
+class="modal"
+>
+
+    <div class="modal-content">
+
+        <h3>Detail Tracking</h3>
+
+        <div class="detail-item">
+            <strong>Nomor DO</strong>
+            {{ detailData.nomorDO }}
+        </div>
+
+        <div class="detail-item">
+            <strong>NIM</strong>
+            {{ detailData.nim }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Nama</strong>
+            {{ detailData.nama }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Status</strong>
+            {{ detailData.status }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Ekspedisi</strong>
+            {{ detailData.ekspedisi }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Paket</strong>
+            {{ detailData.paket }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Tanggal Kirim</strong>
+            {{ detailData.tanggalKirim }}
+        </div>
+
+        <div class="detail-item">
+            <strong>Harga</strong>
+            Rp {{ formatRupiah(detailData.harga) }}
+        </div>
+
+        <button
+        @click="showDetail=false"
+        >
+            Tutup
+        </button>
+
+    </div>
+
+</div>
+</div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+
+<script>
+
+var app = new Vue({
+
+    el:'#app',
+
+    data:{
+
+        currentUser:
+        localStorage.getItem('currentUserName')
+        || 'Administrator',
+
+        search:'',
+
+        showDetail:false,
+
+        detailData:{},
+
+        // LIST PENGIRIMAN
+        pengirimanList:[
+
+            {
+                kode:"REG",
+                nama:"Reguler (3-5 hari)"
+            },
+
+            {
+                kode:"EXP",
+                nama:"Ekspres (1-2 hari)"
+            }
+
+        ],
+
+        // LIST PAKET
+        paket:[
+
+            {
+
+                kode:"PAKET-UT-001",
+
+                nama:"PAKET IPS Dasar",
+
+                isi:[
+                    "EKMA4116",
+                    "EKMA4115"
+                ],
+
+                harga:120000
+
+            },
+
+            {
+
+                kode:"PAKET-UT-002",
+
+                nama:"PAKET IPA Dasar",
+
+                isi:[
+                    "BIOL4201",
+                    "FISIP4001"
+                ],
+
+                harga:140000
+
+            }
+
+        ],
+
+        // FORM INPUT
+        form:{
+
+            nomorDO:'',
+            nama:'',
+            ekspedisi:'',
+            paket:'',
+            harga:'',
+            status:''
+
+        },
+
+        // DEFAULT TRACKING
+        tracking:[
+
+            {
+
+                nomorDO:"DO2025-0001",
+
+                nim:"123456789",
+
+                nama:"Rina Wulandari",
+
+                status:"Dikirim",
+
+                ekspedisi:"JNE",
+
+                paket:"PAKET-UT-001",
+
+                tanggalKirim:"2025-08-25",
+
+                harga:120000
+
+            }
+
+        ]
+
+    },
+
+    computed:{
+
+        filteredTracking(){
+
+            return this.tracking.filter(item =>
+
+                item.nomorDO
+                .toLowerCase()
+                .includes(this.search.toLowerCase())
+
+                ||
+
+                item.nama
+                .toLowerCase()
+                .includes(this.search.toLowerCase())
+
+            )
+
+        }
+
+    },
+
+    methods:{
+
+        // GENERATE NOMOR DO
+        generateNomorDO(){
+
+            let nomorTerakhir = 1;
+
+            if(this.tracking.length > 0){
+
+                const lastDO =
+                this.tracking[
+                    this.tracking.length - 1
+                ].nomorDO;
+
+                nomorTerakhir =
+                parseInt(
+                    lastDO.split('-')[1]
+                ) + 1;
+
+            }
+
+            return 'DO2025-' +
+            String(nomorTerakhir)
+            .padStart(4,'0');
+
+        },
+
+        // AUTO HARGA DARI PAKET
+        pilihPaket(){
+
+            const selectedPaket =
+            this.paket.find(item =>
+
+                item.kode === this.form.paket
+
+            );
+
+            if(selectedPaket){
+
+                this.form.harga =
+                selectedPaket.harga;
+
+            }
+
+        },
+
+        simpanData(){
+
+            if(
+
+                !this.form.nama ||
+                !this.form.ekspedisi ||
+                !this.form.paket ||
+                !this.form.harga ||
+                !this.form.status
+
+            ){
+
+                alert('Semua data wajib diisi');
+
+                return;
+
+            }
+
+            this.tracking.push({
+
+                nomorDO:this.form.nomorDO,
+
+                nim:"-", // default sementara
+
+                nama:this.form.nama,
+
+                status:this.form.status,
+
+                ekspedisi:this.form.ekspedisi,
+
+                paket:this.form.paket,
+
+                tanggalKirim:new Date()
+                .toISOString()
+                .split('T')[0],
+
+                harga:Number(this.form.harga)
+
+            });
+
+            // simpan localStorage
+            localStorage.setItem(
+
+                'trackingData',
+
+                JSON.stringify(this.tracking)
+
+            );
+
+            alert('Tracking berhasil ditambahkan');
+
+            // reset form
+            this.form = {
+
+                nomorDO:this.generateNomorDO(),
+
+                nama:'',
+
+                ekspedisi:'',
+
+                paket:'',
+
+                harga:'',
+
+                status:''
+
+            };
+
+        },
+
+        formatRupiah(value){
+
+            return Number(value)
+            .toLocaleString('id-ID');
+
+        },
+
+        badgeClass(status){
+
+            if(status === 'Diproses'){
+
+                return 'proses';
+
+            }
+
+            if(status === 'Dikirim'){
+
+                return 'dikirim';
+
+            }
+
+            return 'selesai';
+
+        },
+
+        lihatDetail(item){
+
+            this.detailData = item;
+
+            this.showDetail = true;
+
+        },
+
+        logout(){
+
+            localStorage.removeItem('isLogin');
+
+            localStorage.removeItem('currentUserName');
+
+            window.location.href =
+            'login.html';
+
+        }
+
+    },
+
+    mounted(){
+
+        // cek login
+        if(
+            localStorage.getItem('isLogin')
+            !== 'true'
+        ){
+
+            window.location.href =
+            'login.html';
+
+        }
+
+        // ambil data localStorage
+        const savedTracking =
+        localStorage.getItem('trackingData');
+
+        if(savedTracking){
+
+            const parsedData =
+            JSON.parse(savedTracking);
+
+            // merge default + localStorage
+            const defaultDO =
+            this.tracking.map(item =>
+
+                item.nomorDO
+
+            );
+
+            parsedData.forEach(item => {
+
+                if(
+
+                    !defaultDO.includes(
+                        item.nomorDO
+                    )
+
+                ){
+
+                    this.tracking.push(item);
+
+                }
+
+            });
+
+        }
+
+        // generate nomor DO otomatis
+        this.form.nomorDO =
+        this.generateNomorDO();
+
+    }
+
+})
+
+</script>
+
+</body>
+</html>

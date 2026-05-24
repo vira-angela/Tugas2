@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+
+<meta charset="UTF-8">
+
+<title>Input Bahan Ajar</title>
+
+
+<style>
+
+body{
+    font-family:Arial;
+    background:#f1f5f9;
+}
+
+.card{
+    background:white;
+    margin:20px;
+    padding:20px;
+    border-radius:20px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:15px;
+}
+
+input,select,textarea{
+    padding:12px;
+}
+
+button{
+    padding:12px 20px;
+    background:#4f46e5;
+    color:white;
+    border:none;
+    border-radius:12px;
+}
+
+</style>
+
+</head>
+<body>
+
+<div id="app">
+
+<div class="card">
+
+<h2>Input Bahan Ajar</h2>
+
+<div class="grid">
+
+<input v-model="form.kode" placeholder="Kode">
+
+<input v-model="form.judul" placeholder="Judul">
+
+<select v-model="form.kategori">
+
+<option value="">
+Pilih Kategori
+</option>
+
+<option
+v-for="k in kategoriList"
+:key="k"
+>
+
+{{ k }}
+
+</option>
+
+</select>
+
+<select v-model="form.upbjj">
+
+<option value="">
+Pilih UPBJJ
+</option>
+
+<option
+v-for="u in upbjjList"
+:key="u"
+>
+
+{{ u }}
+
+</option>
+
+</select>
+
+<input
+type="number"
+v-model="form.harga"
+placeholder="Harga"
+>
+
+<input
+type="number"
+v-model="form.qty"
+placeholder="Qty"
+>
+
+<input
+type="number"
+v-model="form.safety"
+placeholder="Safety Stock"
+>
+
+<input
+v-model="form.lokasiRak"
+placeholder="Lokasi Rak"
+>
+
+</div>
+
+<textarea
+v-model="form.catatanHTML"
+style="width:100%;margin-top:15px"
+></textarea>
+
+<button
+type="button"
+style="margin-top:15px"
+@click="saveData"
+>
+
+Simpan Data
+
+</button>
+
+</div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+
+<script>
+
+var app = new Vue({
+
+    el: '#app',
+
+    data: {
+
+        currentUser:
+        localStorage.getItem('currentUserName') || 'Administrator',
+
+        // TAMBAHAN
+        upbjjList: [
+            "Jakarta",
+            "Surabaya",
+            "Makassar",
+            "Padang",
+            "Denpasar"
+        ],
+
+        kategoriList: [
+            "MK Wajib",
+            "MK Pilihan",
+            "Praktikum",
+            "Problem-Based"
+        ],
+
+        // default stok
+        stok: [
+
+            {
+                kode: "EKMA4116",
+                judul: "Pengantar Manajemen",
+                kategori: "MK Wajib",
+                upbjj: "Jakarta",
+                lokasiRak: "R1-A3",
+                harga: 65000,
+                qty: 28,
+                safety: 20,
+                catatanHTML: "<em>Edisi 2024, cetak ulang</em>"
+            },
+
+            {
+                kode: "EKMA4115",
+                judul: "Pengantar Akuntansi",
+                kategori: "MK Wajib",
+                upbjj: "Jakarta",
+                lokasiRak: "R1-A4",
+                harga: 60000,
+                qty: 7,
+                safety: 15,
+                catatanHTML: "<strong>Cover baru</strong>"
+            },
+
+            {
+                kode: "BIOL4201",
+                judul: "Biologi Umum (Praktikum)",
+                kategori: "Praktikum",
+                upbjj: "Surabaya",
+                lokasiRak: "R3-B2",
+                harga: 80000,
+                qty: 12,
+                safety: 10,
+                catatanHTML: "Butuh <u>pendingin</u> untuk kit basah"
+            },
+
+            {
+                kode: "FISIP4001",
+                judul: "Dasar-Dasar Sosiologi",
+                kategori: "MK Pilihan",
+                upbjj: "Makassar",
+                lokasiRak: "R2-C1",
+                harga: 55000,
+                qty: 2,
+                safety: 8,
+                catatanHTML: "Stok <i>menipis</i>, prioritaskan reorder"
+            }
+
+        ],
+
+        form: {
+
+            kode:'',
+            judul:'',
+            kategori:'',
+            upbjj:'',
+            lokasiRak:'',
+            harga:'',
+            qty:'',
+            safety:'',
+            catatanHTML:''
+
+        },
+    },
+
+    methods:{
+
+        saveData(){
+
+            // Validasi form kosong
+            if(
+                !this.form.kode ||
+                !this.form.judul ||
+                !this.form.kategori ||
+                !this.form.upbjj ||
+                !this.form.lokasiRak ||
+                !this.form.harga ||
+                !this.form.qty ||
+                !this.form.safety
+            ){
+
+                alert('Semua data wajib diisi');
+
+                return;
+
+            }
+
+            // Cek duplicate kode
+            const kodeExists = this.stok.some(item =>
+
+                item.kode.toLowerCase() ===
+                this.form.kode.toLowerCase()
+
+            );
+
+            if(kodeExists){
+
+                alert('Kode bahan ajar sudah ada');
+
+                return;
+
+            }
+
+            // Cek duplicate judul
+            const judulExists = this.stok.some(item =>
+
+                item.judul.toLowerCase() ===
+                this.form.judul.toLowerCase()
+
+            );
+
+            if(judulExists){
+
+                alert('Judul bahan ajar sudah ada');
+
+                return;
+
+            }
+
+            // Tambahkan data baru
+            this.stok.push({
+
+                kode: this.form.kode,
+                judul: this.form.judul,
+                kategori: this.form.kategori,
+                upbjj: this.form.upbjj,
+                lokasiRak: this.form.lokasiRak,
+                harga: Number(this.form.harga),
+                qty: Number(this.form.qty),
+                safety: Number(this.form.safety),
+                catatanHTML: this.form.catatanHTML
+
+            });
+
+            // Simpan ke localStorage
+            localStorage.setItem(
+
+                'stokData',
+
+                JSON.stringify(this.stok)
+
+            );
+
+            // Reset form
+            this.form = {
+
+                kode:'',
+                judul:'',
+                kategori:'',
+                upbjj:'',
+                lokasiRak:'',
+                harga:'',
+                qty:'',
+                safety:'',
+                catatanHTML:''
+
+            };
+
+            alert('Data bahan ajar berhasil ditambahkan');
+
+            // Redirect ke stok.html
+            window.location.href = 'stok.html';
+
+        },
+
+        logout(){
+
+            localStorage.removeItem('isLogin');
+
+            localStorage.removeItem('currentUserName');
+
+            window.location.href = 'login.html';
+
+        }
+    },
+
+    mounted(){
+
+        const savedStok =
+        localStorage.getItem('stokData');
+
+        if(savedStok){
+
+            const parsedData =
+            JSON.parse(savedStok);
+
+            // merge default + localStorage
+            const defaultKode =
+            this.stok.map(item => item.kode);
+
+            parsedData.forEach(item => {
+
+                if(!defaultKode.includes(item.kode)){
+
+                    this.stok.push(item);
+
+                }
+
+            });
+
+        }
+
+    }
+
+})
+
+</script>
+
+</body>
+</html>
